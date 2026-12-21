@@ -84,6 +84,11 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(parsed["stratum"]["network"], "testnet5")
         self.assertTrue(parsed["stratum"]["wait_for_chain_sync"])
         self.assertEqual(generated.stat().st_mode & 0o777, 0o600)
+        rbitcoin = (self.root / "rbitcoin.conf").read_text()
+        self.assertIn("rpc_client_version=290000\n", rbitcoin)
+        self.assertEqual(
+            (self.root / "rbitcoin.conf").stat().st_mode & 0o777, 0o600
+        )
 
     def test_initializer_refuses_unrelated_nonempty_state(self):
         (self.root / "user-work.txt").write_text("keep me")

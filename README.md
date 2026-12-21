@@ -77,6 +77,12 @@ upgraded installation picks up authentication automatically on the next
 launch. If the runtime state is incomplete, startup fails with instructions
 rather than running the pool unauthenticated.
 
+P2Poolv2 0.21.0 migrates an existing pool store to schema version 2 on first
+start. That migration is irreversible, so back up `data/p2pool-testnet5.db`
+before upgrading a running lab. The rendered `rbitcoin.conf` also sets
+`rpc_client_version=290000` because rbitcoin 0.10.3 reports 190000 by default
+and P2Poolv2 refuses nodes reporting older than Core 29.0.
+
 Configuration also migrates: `[miners.*]` entries that used a DNS name or an
 IPv6 address must be changed to the miner's IPv4 literal before the lab will
 start, because outbound miner HTTP targets are numeric-only (a stalled
@@ -197,8 +203,9 @@ metadata, never private keys.
 `flake.lock` fixes nixpkgs and the exact source trees of rbitcoin, P2Poolv2, and
 BDK CLI. Each Rust package uses its pinned `Cargo.lock`. The BDK changes are
 included as a reviewable patch, not fetched from a floating branch. Python and
-native dependencies are pinned through nixpkgs; embit additionally has a fixed
-source hash. Nodes are built from source, not downloaded release executables.
+native dependencies are pinned through nixpkgs; embit, pyzmq, and qrcode
+additionally have fixed source hashes. Nodes are built from source, not
+downloaded release executables.
 
 ```sh
 nix build .#dashboard   # Python app and tests, without the native node builds

@@ -2,17 +2,17 @@
   description = "A local testnet5 P2Poolv2 lab with rbitcoin, BDK and a web dashboard";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/08d3a97586f6b6343b3b5e799980773629432610";
+    nixpkgs.url = "github:NixOS/nixpkgs/1fbe61b5b2777efca71359c92e61e1a638760997";
     rbitcoin-src = {
-      url = "github:rbitcoin-org/rbitcoin/28f3c89bf0e4cbc5c6f211856c14d5c6d7a6fbe4";
+      url = "github:rbitcoin-org/rbitcoin/9de2ab1509bf7dd53b3833e6b7c4becbe8f671ba";
       flake = false;
     };
     p2pool-src = {
-      url = "github:p2poolv2/p2poolv2/18adc94a1907b23de2b20e94485213106c6b7754";
+      url = "github:p2poolv2/p2poolv2/66c0c0f95dda987fb0a1e6f91c90dc4070f5aeb5";
       flake = false;
     };
     bdk-src = {
-      url = "github:bitcoindevkit/bdk-cli/2fceebafc4b10f44f268dcbbdf840193023cf4bb";
+      url = "github:bitcoindevkit/bdk-cli/0e7a6873094a3c8191c107bfc1ddb52a72f8635b";
       flake = false;
     };
   };
@@ -50,7 +50,7 @@
             modules = [
               self.nixosModules.default
               {
-                system.stateVersion = "26.05";
+                system.stateVersion = "26.11";
                 services.p2pool-lab.enable = true;
               }
             ];

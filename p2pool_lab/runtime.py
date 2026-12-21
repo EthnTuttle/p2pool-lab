@@ -163,6 +163,8 @@ def render_nodes(config, settings, credential):
         "rpc=1",
         f"rpc_listen=127.0.0.1:{config.bitcoin_rpc_port}",
         f"rpc_cookie_file={root / 'data/rpc.cookie'}",
+        # P2Poolv2 checks getnetworkinfo.version and requires Core 29.0+.
+        "rpc_client_version=290000",
         f"electrum_listen=127.0.0.1:{config.electrum_port}",
         f"esplora_listen=127.0.0.1:{config.esplora_port}",
         f"health_listen=127.0.0.1:{config.health_port}",

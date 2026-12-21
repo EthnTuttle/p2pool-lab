@@ -18,10 +18,27 @@ let
     ];
     doCheck = false;
   };
+  pyzmq = python.pkgs.pyzmq.overridePythonAttrs (_: {
+    version = "27.3.0";
+    src = pkgs.fetchPypi {
+      pname = "pyzmq";
+      version = "27.3.0";
+      hash = "sha256-u+2z0dmbq8Yl8d2ddDis79RCs2t1Bz/WvB73wKS5bVY=";
+    };
+  });
+  qrcode = python.pkgs.qrcode.overridePythonAttrs (_: {
+    version = "8.3.1";
+    src = pkgs.fetchFromGitHub {
+      owner = "lincolnloop";
+      repo = "python-qrcode";
+      tag = "v8.3.1";
+      hash = "sha256-dOudAY0Pe1QweSansQgRAUEcTDXAg32NPW0q+MVWQiI=";
+    };
+  });
   pythonDeps = [
     embit
-    python.pkgs.pyzmq
-    python.pkgs.qrcode
+    pyzmq
+    qrcode
   ];
   dashboard = python.pkgs.buildPythonApplication {
     pname = "p2pool-lab";
@@ -65,7 +82,7 @@ let
   };
   rbitcoin = pkgs.rustPlatform.buildRustPackage {
     pname = "rbitcoin";
-    version = "0.9.99-28f3c89";
+    version = "0.10.3";
     src = inputs.rbitcoin-src;
     cargoLock.lockFile = inputs.rbitcoin-src + "/Cargo.lock";
     cargoBuildFlags = [
@@ -83,9 +100,15 @@ let
   };
   p2pool = pkgs.rustPlatform.buildRustPackage {
     pname = "p2poolv2";
-    version = "0.18.0";
+    version = "0.21.0";
     src = inputs.p2pool-src;
-    cargoLock.lockFile = inputs.p2pool-src + "/Cargo.lock";
+    cargoLock = {
+      lockFile = inputs.p2pool-src + "/Cargo.lock";
+      outputHashes = {
+        "bdk_chain-0.23.4" = "sha256-WZrh6txWNwOfiV17ljbPI5LzsaIAzUwrcwIH6uZ8SHE=";
+        "bdk_core-0.6.4" = "sha256-WZrh6txWNwOfiV17ljbPI5LzsaIAzUwrcwIH6uZ8SHE=";
+      };
+    };
     cargoBuildFlags = [
       "-p"
       "p2poolv2_node"
@@ -98,7 +121,12 @@ let
       pkgs.rustPlatform.bindgenHook
     ];
     buildInputs = [
+      pkgs.aws-lc
       pkgs.openssl
+      pkgs.rocksdb
+      pkgs.zlib
+      pkgs.snappy
+      pkgs.zstd
       pkgs.zeromq
     ];
     # Build the RocksDB revision in Cargo.lock, rather than mixing header/library versions.
@@ -113,7 +141,7 @@ let
   };
   bdk = pkgs.rustPlatform.buildRustPackage {
     pname = "bdk-cli-testnet5";
-    version = "4.0.0-2fceeba";
+    version = "4.0.0-0e7a687";
     src = inputs.bdk-src;
     patches = [ ../patches/bdk-testnet5-wallet.patch ];
     cargoLock.lockFile = inputs.bdk-src + "/Cargo.lock";
@@ -131,7 +159,13 @@ let
     BITCOIND_SKIP_DOWNLOAD = "1";
     ELECTRSD_SKIP_DOWNLOAD = "1";
     nativeBuildInputs = [ pkgs.pkg-config ];
-    buildInputs = [ pkgs.openssl ];
+    buildInputs = [
+      pkgs.aws-lc
+      pkgs.openssl
+      pkgs.sqlite
+      pkgs.zlib
+      pkgs.zstd
+    ];
     meta.license = with lib.licenses; [
       mit
       asl20
